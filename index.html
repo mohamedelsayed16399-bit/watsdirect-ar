@@ -41,6 +41,10 @@ button.g{background:#dcfce7;color:var(--ink);font-size:15px;font-weight:700}
 <div style="text-align:center;margin-top:12px"><canvas id="qr" style="width:240px;height:240px;border-radius:12px;border:1px solid #d1fae5;display:none"></canvas><div class="mut" id="qrh">اكتب رقم صحيح وهيظهر الـQR هنا</div></div>
 <button class="b g" onclick="shareL()">شارك اللينك 📤</button><button class="b g" onclick="dlQR()">نزّل صورة QR 🖼️</button></div>
 <div class="card hist"><h2>آخر الأرقام</h2><div id="hl"><span class="mut">لسه مفيش</span></div></div>
+<div class="card"><h2>٣) إرسال جماعي بقائمة</h2><div class="mut">الصق الأرقام (رقم في كل سطر، وممكن تكتب الاسم بعد الرقم بفاصلة). هيتعمل لكل رقم لينك واتساب بنفس الرسالة اللي فوق وكود الدولة المختار، وتفتحهم واحد واحد.</div>
+<textarea id="bulkIn" placeholder="01012345678, أحمد&#10;01123456789, سارة&#10;01234567890" style="margin-top:8px"></textarea>
+<button class="b" id="bulkGo">اعمل اللينكات 🔗</button>
+<div id="bulkOut" style="margin-top:8px"></div></div>
 <div class="card mut">الرقم والرسالة بيتحولوا لرابط واتساب رسمي (wa.me) على جهازك بس، ومفيش حاجة بتتبعت لأي سيرفر. آخر الأرقام محفوظة على جهازك فقط.</div>
 </main>
 <script>
@@ -122,6 +126,29 @@ function rh(){if(!H.length)return;$('hl').innerHTML=H.map((f,i)=>`<div class="h"
 function useH(i){$('cc').value='0';$('num').value=H[i].f;$('nick').value=H[i].nm;upd()}
 function delH(i){H.splice(i,1);try{localStorage.setItem('wd',JSON.stringify(H))}catch(e){}if(!H.length)$('hl').innerHTML='<span class="mut">لسه مفيش</span>';else rh()}
 const q=new URLSearchParams(location.search);if(q.get('n')){$('num').value=q.get('n');if(q.get('c'))$('cc').value=q.get('c')}
+function fullFrom(raw){let n=clean(raw),cc=$('cc').value;if(!n)return '';
+ if(n.startsWith('+'))return n.slice(1);if(n.startsWith('00'))return n.slice(2);
+ if(cc==='0')return n;
+ if(n.startsWith(cc)&&n.length>cc.length+6)return n;
+ if(n.startsWith('0'))n=n.slice(1);return cc+n}
+function bulkList(){
+ const lines=$('bulkIn').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,50);
+ const m=$('msg').value.trim();
+ const rows=lines.map(ln=>{
+  const parts=ln.split(/[,،]/),num=parts[0].trim(),nm=(parts[1]||'').trim().slice(0,40);
+  const f=fullFrom(num),ok=valid(f);
+  const u=ok?'https://wa.me/'+f+(m?'?text='+encodeURIComponent(m):''):'';
+  return{f,nm,ok,u}});
+ const box=$('bulkOut');
+ if(!rows.length){box.innerHTML='<span class="mut">الصق أرقام الأول</span>';return}
+ box.innerHTML=rows.map(r=>`<div class="h" style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #d1fae5"><span>${r.nm?'<b>'+esc(r.nm)+'</b> ':''}<span dir="ltr">+${esc(r.f||'—')}</span> ${r.ok?'':'<span class="err">رقم مش سليم</span>'}</span>${r.ok?'<a href="'+r.u+'" target="_blank" rel="noopener"><button>افتح واتساب</button></a>':''}</div>`).join('')
+  +'<button class="b g" id="bulkCopy">نسخ كل اللينكات 📋</button>';
+ const cp=$('bulkCopy');
+ if(cp)cp.onclick=async()=>{const txt=rows.filter(r=>r.ok).map(r=>(r.nm?r.nm+': ':'')+r.u).join('\n');try{await navigator.clipboard.writeText(txt);alert('اتنسخت '+rows.filter(r=>r.ok).length+' لينك ✅')}catch(e){prompt('انسخ اللينكات:',txt)}};
+ rows.filter(r=>r.ok).forEach(r=>{if(!H.some(x=>x.f===r.f))H.push({f:r.f,nm:r.nm})});
+ H=H.slice(-15);try{localStorage.setItem('wd',JSON.stringify(H))}catch(e){}rh();
+}
+$('bulkGo').addEventListener('click',bulkList);
 rh();upd();
 </script><!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
