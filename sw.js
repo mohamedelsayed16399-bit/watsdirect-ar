@@ -1,7 +1,7 @@
 // Service Worker — حزمة PWA محلية (مسودة، لم تُنشر ولم تُختبر في متصفح)
 // المشروع: watsdirect-ar | الكاش مُصدَّر: watsdirect-ar-pwa-v2-fbed846f
 // الدمج: انسخ ملفات الحزمة إلى جذر المستودع بجوار index.html ثم سجّل sw.js (انظر install.js)
-const CACHE = 'watsdirect-ar-pwa-v3-fbed846f';
+const CACHE = 'watsdirect-ar-pwa-v4-fbed846f';
 const CORE = ["./", "./index.html", "./offline.html", "./manifest.json", "./icon.svg", "./install.js"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
