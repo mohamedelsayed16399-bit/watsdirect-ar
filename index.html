@@ -112,13 +112,14 @@ function full(){let n=clean($('num').value),cc=$('cc').value;if(!n)return '';
  if(cc==='0')return n;
  if(n.startsWith(cc)&&n.length>cc.length+6)return n;
  if(n.startsWith('0'))n=n.slice(1);return cc+n}
+function museToast(msg){var t=document.getElementById('muse-toast');if(!t){t=document.createElement('div');t.id='muse-toast';t.setAttribute('role','status');t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;z-index:99999;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(t);}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},3500);}
 function valid(f){if(!f)return false;if(f.length<8||f.length>15)return false;if(f.startsWith('20')&&!/^20(10|11|12|15)\d{8}$/.test(f)&&!/^20(1\d{9}|[2-9]\d{7,9})$/.test(f))return false;return true}
 function link(){const f=full(),m=$('msg').value.trim();return 'https://wa.me/'+f+(m?'?text='+encodeURIComponent(m):'')}
 function qrDraw(){const f=full(),c=$('qr');if(!valid(f)){c.style.display='none';$('qrh').style.display='block';return}let l=link();let ok=QR.draw(c,l,720);if(!ok){ok=QR.draw(c,'https://wa.me/'+f,720);$('qrh').textContent='الرسالة طويلة على الـQR، الـQR لفتح الشات بس';$('qrh').style.display='block'}else $('qrh').style.display='none';c.style.display='inline-block'}
 function dlQR(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}const src=$('qr'),c=document.createElement('canvas');c.width=900;c.height=1100;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,1100);g.fillStyle='#16a34a';g.fillRect(0,0,900,170);g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='bold 64px sans-serif';g.fillText('كلمني على واتساب',450,110);g.drawImage(src,90,220,720,720);g.fillStyle='#14231a';g.font='bold 48px sans-serif';g.direction='ltr';g.fillText('+'+f,450,1010);g.font='28px sans-serif';g.fillStyle='#64748b';g.fillText('wa.me',450,1060);c.toBlob(async b=>{const file=new File([b],'whatsapp-qr.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='whatsapp-qr.png';a.click()})}
 function upd(){const f=full();$('pv').textContent=f?link():'—';$('er').textContent=f&&!valid(f)?'الرقم شكله ناقص أو زيادة، راجعه':'';qrDraw()}
 function go(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}save(f);window.open(link(),'_blank')}
-async function copyL(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}save(f);try{await navigator.clipboard.writeText(link());alert('اتنسخ اللينك ✅')}catch(e){prompt('انسخ اللينك:',link())}}
+async function copyL(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}save(f);try{await navigator.clipboard.writeText(link());museToast('اتنسخ اللينك ✅')}catch(e){prompt('انسخ اللينك:',link())}}
 async function shareL(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}const u=link();if(navigator.share){try{await navigator.share({title:'كلمني على واتساب',text:'كلمني على واتساب',url:u});return}catch(e){}}copyL()}
 let H=[];try{H=JSON.parse(localStorage.getItem('wd')||'[]').map(x=>typeof x=='string'?{f:x,nm:''}:x)}catch(e){}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
@@ -145,7 +146,7 @@ function bulkList(){
  box.innerHTML=rows.map(r=>`<div class="h" style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #d1fae5"><span>${r.nm?'<b>'+esc(r.nm)+'</b> ':''}<span dir="ltr">+${esc(r.f||'—')}</span> ${r.ok?'':'<span class="err">رقم مش سليم</span>'}</span>${r.ok?'<a href="'+r.u+'" target="_blank" rel="noopener"><button>افتح واتساب</button></a>':''}</div>`).join('')
   +'<button class="b g" id="bulkCopy">نسخ كل اللينكات 📋</button>';
  const cp=$('bulkCopy');
- if(cp)cp.onclick=async()=>{const txt=rows.filter(r=>r.ok).map(r=>(r.nm?r.nm+': ':'')+r.u).join('\n');try{await navigator.clipboard.writeText(txt);alert('اتنسخت '+rows.filter(r=>r.ok).length+' لينك ✅')}catch(e){prompt('انسخ اللينكات:',txt)}};
+ if(cp)cp.onclick=async()=>{const txt=rows.filter(r=>r.ok).map(r=>(r.nm?r.nm+': ':'')+r.u).join('\n');try{await navigator.clipboard.writeText(txt);museToast('اتنسخت '+rows.filter(r=>r.ok).length+' لينك ✅')}catch(e){prompt('انسخ اللينكات:',txt)}};
  rows.filter(r=>r.ok).forEach(r=>{if(!H.some(x=>x.f===r.f))H.push({f:r.f,nm:r.nm})});
  H=H.slice(-15);try{localStorage.setItem('wd',JSON.stringify(H))}catch(e){}rh();
 }
@@ -158,7 +159,7 @@ rh();upd();
 </div>
 <script>
 function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){museToast('ملف غير صالح');}};r.readAsText(f);}
 </script>
 <!-- muse-fix: زر تثبيت التطبيق (beforeinstallprompt + تعليمات يدوية عربية) -->
 <button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
