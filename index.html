@@ -121,7 +121,7 @@ function upd(){const f=full();$('pv').textContent=f?link():'—';$('er').textCon
 function go(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}save(f);window.open(link(),'_blank')}
 async function copyL(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}save(f);try{await navigator.clipboard.writeText(link());museToast('اتنسخ اللينك ✅')}catch(e){prompt('انسخ اللينك:',link())}}
 async function shareL(){const f=full();if(!valid(f)){$('er').textContent='اكتب رقم صحيح الأول';return}const u=link();if(navigator.share){try{await navigator.share({title:'كلمني على واتساب',text:'كلمني على واتساب',url:u});return}catch(e){}}copyL()}
-let H=[];try{H=JSON.parse(localStorage.getItem('wd')||'[]').map(x=>typeof x=='string'?{f:x,nm:''}:x)}catch(e){}
+let H=[];try{const _p=JSON.parse(localStorage.getItem('wd')||'[]');H=(Array.isArray(_p)?_p:[]).map(x=>typeof x==='string'?{f:x,nm:''}:(x&&typeof x==='object'?{f:typeof x.f==='string'?x.f:'',nm:typeof x.nm==='string'?x.nm:''}:null)).filter(x=>x&&x.f);}catch(e){H=[]}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function save(f){const old=H.find(x=>x.f===f),nm=($('nick').value.trim()||(old&&old.nm)||'').slice(0,40);H=[{f:f,nm:nm}].concat(H.filter(x=>x.f!==f)).slice(0,15);try{localStorage.setItem('wd',JSON.stringify(H))}catch(e){}rh()}
 function rh(){if(!H.length)return;$('hl').innerHTML=H.map((f,i)=>`<div class="h"><span>${f.nm?'<b>'+esc(f.nm)+'</b> ':''}<span dir="ltr">+${f.f}</span></span><span><button onclick="useH(${i})">استخدم</button> <button onclick="delH(${i})">✕</button></span></div>`).join('')}
