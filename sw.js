@@ -1,5 +1,5 @@
 // service worker — التحديثات توصل للمستخدم على طول، والأوفلاين لسه شغال
-const CACHE = 'watsdirect-ar-pwa-v8-fbed846f';
+const CACHE = 'watsdirect-ar-pwa-v9-fbed846f';
 const PREFIX = 'watsdirect-ar-';
 const CORE = ["./", "./index.html", "./offline.html", "./manifest.json", "./icon.svg", "./install.js"];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
